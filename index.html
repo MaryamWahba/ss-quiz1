@@ -137,7 +137,7 @@
 </div>
 </section>
 
-<footer>build 5 · 8 December 2026</footer>
+<footer>build 6 · 8 December 2026</footer>
 </div>
 
 <script>
@@ -243,9 +243,9 @@ const ENDPOINT = "https://script.google.com/macros/s/AKfycbwrAr1JDg4U9h6NR-KFQYQ
 const OPENS_AT  = "2026-12-11T21:00:00+02:00";
 const CLOSES_AT = "2026-12-11T21:30:00+02:00";
 
-/* Adding ?test=1 to the address ignores the times, for your own trial run.
-   The receiver still refuses unless your email is in TEST_EMAILS there. */
-const TRIAL   = location.search.indexOf("test=1") >= 0;
+/* ?test=<the key in quiz2_tools.gs> ignores the times, for a trial run.
+   The key is not written down here, so the page source gives nothing away. */
+const TRIAL   = (new URLSearchParams(location.search).get("test") || "");
 const T_OPEN  = (OPENS_AT  && !TRIAL) ? Date.parse(OPENS_AT)  : 0;
 const T_CLOSE = (CLOSES_AT && !TRIAL) ? Date.parse(CLOSES_AT) : 0;
 
@@ -473,7 +473,7 @@ async function postOnce(code) {
   try {
     const res = await fetch(ENDPOINT, {
       method: "POST",
-      body: JSON.stringify({ code: code }),   /* text/plain: no CORS preflight */
+      body: JSON.stringify({ code: code, test: TRIAL }),  /* text/plain: no preflight */
       signal: ctl.signal
     });
     const out = await res.json();
