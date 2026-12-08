@@ -69,6 +69,12 @@
     border:2px solid #7FA8CC;border-radius:8px;padding:10px;margin-top:12px;
     background:#fff;color:var(--ink);word-break:break-all}
   .codehead{font-weight:700;margin-top:16px;font-size:15px}
+  .status{margin-top:16px;font-size:15px;font-weight:600;border-radius:10px;
+    padding:12px 14px;background:rgba(255,255,255,.12)}
+  .status.ok{background:#1E7A4B}
+  .status.err{background:#8A2B2B}
+  #clock{margin-left:auto;font-weight:700;color:var(--navy)}
+  #clock.low{color:var(--no)}
   footer{margin-top:30px;text-align:center;color:var(--muted);font-size:13px}
 </style>
 </head>
@@ -100,7 +106,7 @@
     <div class="warn" id="warnName">Write your full name and a valid email address first.</div>
     <div class="gatebar">
       <button id="start" type="button">Open the quiz</button>
-      <span class="note">10 questions · 5 marks · one attempt</span>
+      <span class="note" id="gateclock">10 questions · 5 marks · one attempt</span>
     </div>
   </div>
 </section>
@@ -113,15 +119,20 @@
   <div class="bar">
     <button id="submit" type="button">Submit answers</button>
     <span class="note" id="progress"></span>
+    <span class="note" id="clock"></span>
   </div>
 
 <div class="score" id="score">
   <div class="big" id="scoreBig">0 / 5</div>
   <div class="of" id="scoreWords"></div>
-  <div class="codehead">Your submission code</div>
-  <textarea id="code" readonly aria-label="Submission code"></textarea>
-  <button class="ghost" id="copy" type="button" style="margin-top:10px">Copy code</button>
-  <div class="note">Copy this code and paste it into the Google Form. Your mark is not recorded until you do.</div>
+  <div class="status" id="status">Sending your answers…</div>
+  <div id="fallback" hidden>
+    <div class="codehead">Send this to your TA</div>
+    <div class="note">Your answers are not lost — they are inside this code. Copy it and send it to
+      your TA on WhatsApp or by email, and your mark will be entered by hand.</div>
+    <textarea id="code" readonly aria-label="Backup code"></textarea>
+    <button class="ghost" id="copy" type="button" style="margin-top:10px">Copy code</button>
+  </div>
   <div class="note">Scroll up to see which ones you missed and why.</div>
 </div>
 </section>
@@ -218,6 +229,36 @@ const QUESTIONS = [
     ar:"الإشارة السببية يمينية، واليمينية بتتقارب ناحية اليمين من أقصى قطب ناحية اليمين." }
 ];
 
+/* ---------- where the answers are sent ----------
+   Paste the /exec link of the Apps Script web app between the quotes.
+   Until you do, the page still works but shows every student the backup code. */
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbwrAr1JDg4U9h6NR-KFQYQIl0xdGX6CUm7vnrda-vHFb7jurGyZy_Azr13i9i9qrWkP/exec";
+
+/* ---------- when the quiz runs (Cairo time) ----------
+   Keep the +02:00 on the end: it makes the times correct whatever a
+   student's phone is set to. Empty quotes remove the limit.
+   These must match OPENS_AT / CLOSES_AT in quiz2_tools.gs. */
+const OPENS_AT  = "2026-12-11T21:00:00+02:00";
+const CLOSES_AT = "2026-12-11T21:30:00+02:00";
+
+/* Adding ?test=1 to the address ignores the times, for your own trial run.
+   The receiver still refuses unless your email is in TEST_EMAILS there. */
+const TRIAL   = location.search.indexOf("test=1") >= 0;
+const T_OPEN  = (OPENS_AT  && !TRIAL) ? Date.parse(OPENS_AT)  : 0;
+const T_CLOSE = (CLOSES_AT && !TRIAL) ? Date.parse(CLOSES_AT) : 0;
+
+function hms(ms) {
+  const t = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
+  const pad = n => String(n).padStart(2, "0");
+  return (h ? h + ":" : "") + pad(m) + ":" + pad(sec);
+}
+function whenText(iso) {
+  return new Date(iso).toLocaleString("en-GB",
+    { weekday:"long", day:"numeric", month:"long", hour:"numeric", minute:"2-digit",
+      hour12:true, timeZone:"Africa/Cairo" });
+}
+
 const LETTERS = ["A","B","C","D"];
 
 /* ---------- telemetry, same fields quiz 1 recorded ---------- */
@@ -278,6 +319,48 @@ document.getElementById("copy").addEventListener("click", () => {
   document.getElementById("copy").textContent = "Copied";
 });
 
+/* ---------- the quiz window ---------- */
+function windowState() {
+  const now = Date.now();
+  if (T_OPEN  && now < T_OPEN)  return "early";
+  if (T_CLOSE && now > T_CLOSE) return "closed";
+  return "open";
+}
+
+setInterval(tick, 1000);
+function tick() {
+  const state = windowState(), now = Date.now();
+  const gateOpen = document.getElementById("gate").hidden === false;
+
+  if (gateOpen) {
+    const btn = document.getElementById("start");
+    const lbl = document.getElementById("gateclock");
+    if (state === "early") {
+      btn.disabled = true;
+      lbl.textContent = "Opens " + whenText(OPENS_AT) + " \u2014 in " + hms(T_OPEN - now);
+    } else if (state === "closed") {
+      btn.disabled = true;
+      lbl.textContent = "The quiz is closed.";
+    } else {
+      btn.disabled = false;
+      lbl.textContent = T_CLOSE
+        ? "Open now \u2014 closes in " + hms(T_CLOSE - now)
+        : "10 questions \u00b7 5 marks \u00b7 one attempt";
+    }
+    return;
+  }
+
+  if (locked || !T_CLOSE) return;
+  const left = T_CLOSE - now;
+  const c = document.getElementById("clock");
+  c.textContent = "Time left " + hms(left);
+  c.className = left < 120000 ? "note low" : "note";
+  if (left <= 0) {
+    c.textContent = "Time is up \u2014 submitting";
+    document.getElementById("submit").click();
+  }
+}
+
 /* ---------- step 1: the gate ---------- */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -288,6 +371,7 @@ function identity() {
 function identityOk(who) { return who.nm.length >= 3 && EMAIL_RE.test(who.em); }
 
 function openQuiz() {
+  if (windowState() !== "open") { tick(); return; }
   const who = identity();
   const warn = document.getElementById("warnName");
   if (!identityOk(who)) {
@@ -305,9 +389,11 @@ function openQuiz() {
   document.getElementById("main").hidden = false;
   T.st = Date.now();
   window.scrollTo({ top: 0, behavior: "auto" });
+  tick();
 }
 
 document.getElementById("start").addEventListener("click", openQuiz);
+tick();   /* set the button state before the first interval */
 ["nm", "em"].forEach(id => {
   document.getElementById(id).addEventListener("keydown", e => {
     if (e.key === "Enter") { e.preventDefault(); openQuiz(); }
@@ -363,7 +449,61 @@ document.getElementById("submit").addEventListener("click", () => {
   progress.textContent = "  submitted";
   document.getElementById("submit").textContent = "Back to the top";
   document.getElementById("score").scrollIntoView({ behavior:"smooth", block:"center" });
+
+  send(code);
 });
+
+/* ---------- hand the result to the sheet ---------- */
+function setStatus(text, kind) {
+  const el = document.getElementById("status");
+  el.textContent = text;
+  el.className = "status" + (kind ? " " + kind : "");
+}
+
+function showFallback() {
+  setStatus("Could not reach the server.", "err");
+  document.getElementById("fallback").hidden = false;
+}
+
+async function postOnce(code) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const res = await fetch(ENDPOINT, {
+      method: "POST",
+      body: JSON.stringify({ code: code }),   /* text/plain: no CORS preflight */
+      signal: ctl.signal
+    });
+    const out = await res.json();
+    if (!out || out.ok !== true) throw new Error(out && out.error ? out.error : "refused");
+    return out;
+  } finally { clearTimeout(timer); }
+}
+
+async function send(code) {
+  if (!ENDPOINT) { showFallback(); return; }
+  setStatus("Sending your answers\u2026");
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const out = await postOnce(code);
+      setStatus(out.repeat
+        ? "Already recorded \u2014 your first attempt is the one that counts."
+        : "Recorded. Nothing else to do.", "ok");
+      return;
+    } catch (err) {
+      const why = String(err.message);
+      if (why === "closed" || why === "early") {
+        setStatus(why === "closed"
+          ? "The quiz had already closed, so this was not recorded."
+          : "The quiz has not opened yet, so this was not recorded.", "err");
+        return;
+      }
+      if (attempt === 2) { showFallback(); return; }
+      setStatus("Sending\u2026 retrying.");
+      await new Promise(r => setTimeout(r, 1500));
+    }
+  }
+}
 </script>
 </body>
 </html>
