@@ -1,1 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signals &amp; Systems — Quiz 2</title>
+<style>
+  :root{
+    --ink:#11253B; --paper:#FBFAF6; --panel:#fff; --line:#DFD9CC;
+    --navy:#1F4E79; --accent:#BE5520; --muted:#5C6773;
+    --ok:#1B6A5A; --okbg:#E9F3EC; --no:#A8321F; --nobg:#FBECE7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:24px 16px 80px}
+  .wrap{max-width:760px;margin:0 auto}
+  header{border-bottom:3px solid var(--navy);padding-bottom:16px;margin-bottom:24px}
+  .kicker{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-weight:600}
+  h1{font-size:28px;margin:6px 0 4px;color:var(--navy)}
+  .sub{color:var(--muted);font-size:15px;margin:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+  label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+  input[type=text],input[type=email]{width:100%;padding:10px 12px;font-size:16px;
+    border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  input:focus{outline:2px solid var(--navy);outline-offset:1px}
+  .row{display:flex;gap:14px;flex-wrap:wrap}
+  .row>div{flex:1;min-width:200px}
+  .qnum{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:1px}
+  .qtag{font-size:12px;color:var(--muted);float:right;font-weight:600}
+  .qtext{font-weight:600;margin:8px 0 14px}
+  .opt{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+       margin-bottom:8px;cursor:pointer;background:#fff}
+  .opt:hover{border-color:var(--navy);background:#F5F8FC}
+  .opt input{margin-right:10px}
+  .opt.locked{cursor:default}.opt.locked:hover{border-color:var(--line);background:#fff}
+  .opt.correct{background:var(--okbg);border-color:var(--ok)}
+  .opt.chosen-wrong{background:var(--nobg);border-color:var(--no)}
+  .fb{margin-top:10px;padding:12px 14px;border-radius:8px;font-size:15px;display:none}
+  .fb.show{display:block}
+  .fb.good{background:var(--okbg);border-left:4px solid var(--ok)}
+  .fb.bad{background:var(--nobg);border-left:4px solid var(--no)}
+  .fb .verdict{font-weight:700;margin-bottom:4px}
+  .ar{direction:rtl;text-align:right;margin-top:8px;color:var(--muted);font-size:15px}
+  button{font:600 16px/1 inherit;padding:14px 26px;border-radius:10px;border:0;
+    background:var(--navy);color:#fff;cursor:pointer}
+  button:hover{background:#163a5c}
+  button.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+  button.ghost:hover{background:#EDF3F9}
+  .bar{position:sticky;bottom:0;background:var(--paper);padding:16px 0;
+    border-top:1px solid var(--line);margin-top:24px}
+  .score{background:var(--navy);color:#fff;border-radius:12px;padding:22px;text-align:center;display:none}
+  .score.show{display:block}
+  .score .big{font-size:44px;font-weight:700;line-height:1.1}
+  .score .of{opacity:.85;font-size:15px}
+  .note{font-size:14px;color:var(--muted);margin-top:10px}
+  .score .note{color:#D8E2EC}
+  .warn{color:var(--no);font-size:14px;margin-top:10px;display:none}
+  .warn.show{display:block}
+  .step{font:700 12px/1 inherit;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:6px}
+  .gateh{font-size:22px;margin:0 0 10px;color:var(--navy)}
+  .gatebar{margin-top:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .gatebar .note{margin-top:0}
+  .who{background:#EDF3F9;border:1px solid var(--line);border-radius:10px;
+    padding:10px 14px;font-size:14px;color:var(--navy);margin:0 0 4px}
+  .who b{font-weight:700}
+  .who span{color:var(--muted);font-weight:400}
+  textarea{width:100%;min-height:92px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;
+    border:2px solid #7FA8CC;border-radius:8px;padding:10px;margin-top:12px;
+    background:#fff;color:var(--ink);word-break:break-all}
+  .codehead{font-weight:700;margin-top:16px;font-size:15px}
+  .status{margin-top:16px;font-size:15px;font-weight:600;border-radius:10px;
+    padding:12px 14px;background:rgba(255,255,255,.12)}
+  .status.ok{background:#1E7A4B}
+  .status.err{background:#8A2B2B}
+  #clock{margin-left:auto;font-weight:700;color:var(--navy)}
+  #clock.low{color:var(--no)}
+  footer{margin-top:30px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
 
+<header>
+  <div class="kicker">Signals &amp; Systems</div>
+  <h1>Quiz 2 — Fourier Series, Fourier Transform, Laplace</h1>
+  <p class="sub">10 questions · 0.5 marks each · 5 marks total · Lectures 4, 5 and 6</p>
+</header>
+
+<section id="gate">
+  <div class="card">
+    <div class="step">Step 1 of 2</div>
+    <h2 class="gateh">Write your name and email to open the quiz</h2>
+    <div class="row">
+      <div>
+        <label class="f" for="nm">Full name</label>
+        <input type="text" id="nm" autocomplete="name" placeholder="Your full name">
+      </div>
+      <div>
+        <label class="f" for="em">Email address</label>
+        <input type="email" id="em" autocomplete="email" placeholder="the one you use for the course">
+      </div>
+    </div>
+    <div class="note">Use the same email you used for quiz 1 — your mark is matched to you by it.
+      The questions stay hidden until both boxes are filled.</div>
+    <div class="warn" id="warnName">Write your full name and a valid email address first.</div>
+    <div class="gatebar">
+      <button id="start" type="button">Open the quiz</button>
+      <span class="note" id="gateclock">10 questions · 5 marks · one attempt</span>
+    </div>
+  </div>
+</section>
+
+<section id="main" hidden>
+  <div class="who" id="who"></div>
+
+  <form id="quiz"></form>
+
+  <div class="bar">
+    <button id="submit" type="button">Submit answers</button>
+    <span class="note" id="progress"></span>
+    <span class="note" id="clock"></span>
+  </div>
+
+<div class="score" id="score">
+  <div class="big" id="scoreBig">0 / 5</div>
+  <div class="of" id="scoreWords"></div>
+  <div class="status" id="status">Sending your answers…</div>
+  <div id="fallback" hidden>
+    <div class="codehead">Send this to your TA</div>
+    <div class="note">Your answers are not lost — they are inside this code. Copy it and send it to
+      your TA on WhatsApp or by email, and your mark will be entered by hand.</div>
+    <textarea id="code" readonly aria-label="Backup code"></textarea>
+    <button class="ghost" id="copy" type="button" style="margin-top:10px">Copy code</button>
+  </div>
+  <div class="note">Scroll up to see which ones you missed and why.</div>
+</div>
+</section>
+
+<footer>build 6 · 8 December 2026</footer>
+</div>
+
+<script>
+/* ---------- questions: taken verbatim from the course MCQ bank ---------- */
+const QUESTIONS = [
+  { ch:"Lecture 4", q:"What is the primary purpose of the Fourier Series (FS)?",
+    opts:["To convert non-periodic signals to periodic signals.",
+          "To find the frequency components and their strengths for a periodic signal.",
+          "To multiply two different signals.",
+          "To model non-linear systems."],
+    ans:1,
+    why:"The Fourier series answers one question: which frequencies are in a repeating signal, and how much of each.",
+    ar:"متسلسلة فورييه بتقولنا الإشارة الدورية فيها أنهي ترددات، وقد إيه من كل تردد." },
+
+  { ch:"Lecture 4", q:"The Fourier Series proposes that any periodic waveform can be constructed by adding together:",
+    opts:["An infinite series of simple sinusoids.",
+          "A finite series of hyperbolic functions.",
+          "A finite series of power functions.",
+          "A finite set of impulse functions."],
+    ans:0,
+    why:"The building blocks are sinusoids at whole-number multiples of the fundamental, and the series does not terminate.",
+    ar:"الموجات البسيطة هي اللبنات، وبتبقى مضاعفات صحيحة للتردد الأساسي، والمتسلسلة مالهاش نهاية." },
+
+  { ch:"Lecture 4", q:"In the exponential Fourier Series formula, what does aₖ represent?",
+    opts:["The phase of the k-th harmonic.",
+          "The fundamental frequency.",
+          "The Fourier coefficient (coefficient of approximation).",
+          "The time period."],
+    ans:2,
+    why:"aₖ is just a number: how much of harmonic k the signal contains. The e^(jkω₀t) beside it is the wave, not part of the coefficient.",
+    ar:"المعامل مجرد رقم بيقول محتاجين قد إيه من الموجة دي. والأُسّي اللي جنبه هو الموجة نفسها، مش جزء من المعامل." },
+
+  { ch:"Lecture 4", q:"The term in the Fourier Series expansion corresponding to k = 0 (i.e. a₀) represents which component of the signal x(t)?",
+    opts:["The first harmonic",
+          "The constant (DC) value",
+          "The fundamental frequency",
+          "The time-reversed value"],
+    ans:1,
+    why:"At k = 0 the exponential is 1, so the term is a plain constant — the average value of the signal.",
+    ar:"عند الصفر الأُسّي بيساوي واحد، فالحد بيبقى رقم ثابت، وهو متوسط الإشارة." },
+
+  { ch:"Lecture 5", q:"The main drawback of the Fourier Series that led to the development of the Fourier Transform is that the Fourier Series is only applicable to which type of signal?",
+    opts:["Absolutely integrable signals",
+          "Causal signals",
+          "Periodic signals",
+          "Energy signals"],
+    ans:2,
+    why:"The series only represents signals that repeat. Stretching the period to infinity is what turns it into the transform.",
+    ar:"المتسلسلة بتشتغل مع الإشارة اللي بتتكرر بس. ولما الزمن الدوري يروح لما لا نهاية، بتتحول لتحويل." },
+
+  { ch:"Lecture 5", q:"What is the Fourier Transform F(ω) of the Unit Impulse Function δ(t)?",
+    opts:["1/jω", "2π δ(t)", "1", "u(ω)"],
+    ans:2,
+    why:"The impulse contains every frequency in equal amount, so its transform is flat and equal to 1.",
+    ar:"النبضة فيها كل الترددات بنفس المقدار، علشان كده التحويل بتاعها مسطح وبيساوي واحد." },
+
+  { ch:"Lecture 5", q:"The Convolution Property states that the Fourier Transform of a time-domain convolution f₁(t) * f₂(t) is equivalent to what operation in the frequency domain?",
+    opts:["Frequency-domain convolution",
+          "Frequency-domain addition",
+          "Frequency-domain division",
+          "Frequency-domain multiplication"],
+    ans:3,
+    why:"Convolution in time becomes ordinary multiplication in frequency. This is the main reason the transform is useful at all.",
+    ar:"الالتفاف في الزمن بيبقى ضرب عادي في التردد. ودي أهم سبب إن التحويل مفيد أصلاً." },
+
+  { ch:"Lecture 6", q:"According to the properties of the Region of Convergence (ROC), what geometric shape does the ROC consist of in the complex s-plane?",
+    opts:["Circles centered at the origin.",
+          "Vertical lines perpendicular to the jω axis.",
+          "Strips parallel to the jω axis.",
+          "Rectangular areas bounded by the poles."],
+    ans:2,
+    why:"Convergence depends only on the real part of s, so the region is bounded by vertical lines — strips running parallel to the jω axis.",
+    ar:"التقارب بيعتمد على الجزء الحقيقي بس، علشان كده المنطقة بتبقى شرايط موازية للمحور التخيلي." },
+
+  { ch:"Lecture 6", q:"For rational Laplace transforms, what is the crucial relationship between the Region of Convergence (ROC) and the poles of the transform X(s)?",
+    opts:["The ROC must contain all the poles.",
+          "The ROC does not contain any poles.",
+          "The ROC always lies to the right of the leftmost pole.",
+          "The ROC always lies to the left of the rightmost pole."],
+    ans:1,
+    why:"At a pole the transform blows up, so the integral cannot have converged there. The ROC is always bounded by poles and never includes one.",
+    ar:"عند القطب التحويل بيبقى ما لا نهاية، يعني التكامل ما اتقاربش هناك. فالمنطقة محدودة بالأقطاب ومابتعديش عليهم." },
+
+  { ch:"Lecture 6", q:"For a causal, right-sided signal x(t), its Region of Convergence (ROC) in the s-plane must be:",
+    opts:["The entire s-plane.",
+          "A strip parallel to the jω axis.",
+          "The left half of the s-plane (i.e. Re{s} < σmin)",
+          "The right half of the s-plane (i.e. Re{s} > σmax)"],
+    ans:3,
+    why:"A causal signal is right-sided, and a right-sided signal converges everywhere to the right of its rightmost pole.",
+    ar:"الإشارة السببية يمينية، واليمينية بتتقارب ناحية اليمين من أقصى قطب ناحية اليمين." }
+];
+
+/* ---------- where the answers are sent ----------
+   Paste the /exec link of the Apps Script web app between the quotes.
+   Until you do, the page still works but shows every student the backup code. */
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbwrAr1JDg4U9h6NR-KFQYQIl0xdGX6CUm7vnrda-vHFb7jurGyZy_Azr13i9i9qrWkP/exec";
+
+/* ---------- when the quiz runs (Cairo time) ----------
+   Keep the +02:00 on the end: it makes the times correct whatever a
+   student's phone is set to. Empty quotes remove the limit.
+   These must match OPENS_AT / CLOSES_AT in quiz2_tools.gs. */
+const OPENS_AT  = "2026-12-11T21:00:00+02:00";
+const CLOSES_AT = "2026-12-11T21:30:00+02:00";
+
+/* ?test=<the key in quiz2_tools.gs> ignores the times, for a trial run.
+   The key is not written down here, so the page source gives nothing away. */
+const TRIAL   = (new URLSearchParams(location.search).get("test") || "");
+const T_OPEN  = (OPENS_AT  && !TRIAL) ? Date.parse(OPENS_AT)  : 0;
+const T_CLOSE = (CLOSES_AT && !TRIAL) ? Date.parse(CLOSES_AT) : 0;
+
+function hms(ms) {
+  const t = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
+  const pad = n => String(n).padStart(2, "0");
+  return (h ? h + ":" : "") + pad(m) + ":" + pad(sec);
+}
+function whenText(iso) {
+  return new Date(iso).toLocaleString("en-GB",
+    { weekday:"long", day:"numeric", month:"long", hour:"numeric", minute:"2-digit",
+      hour12:true, timeZone:"Africa/Cairo" });
+}
+
+const LETTERS = ["A","B","C","D"];
+
+/* ---------- telemetry, same fields quiz 1 recorded ---------- */
+const T = { st: 0, tb: 0, cl: 0 };   /* st is set when the quiz opens */
+window.addEventListener("blur", () => { T.tb++; });
+document.addEventListener("visibilitychange", () => { if (document.hidden) T.tb++; });
+["copy","cut","paste","contextmenu"].forEach(ev =>
+  document.addEventListener(ev, () => { T.cl++; }));
+
+/* ---------- code encoding (must match checksum_() in quiz2_tools.gs) ---------- */
+function b64url(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function checksum(str){
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
+  return h.toString(36).slice(-4).padStart(4,"0");
+}
+function makeCode(payload){
+  const body = b64url(JSON.stringify(payload));
+  return "SS2-" + body + "-" + checksum(body);
+}
+
+/* ---------- build the page ---------- */
+const form = document.getElementById("quiz");
+let locked = false;
+
+QUESTIONS.forEach((item, i) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <div><span class="qnum">Question ${i + 1}</span><span class="qtag">${item.ch} · 0.5 mark</span></div>
+    <p class="qtext">${item.q}</p>
+    ${item.opts.map((o,j) => `
+      <label class="opt" data-i="${i}" data-j="${j}">
+        <input type="radio" name="q${i}" value="${j}"> <b>${LETTERS[j]})</b> ${o}
+      </label>`).join("")}
+    <div class="fb" id="fb${i}"></div>`;
+  form.appendChild(card);
+});
+
+const progress = document.getElementById("progress");
+function updateProgress(){
+  if (locked) return;
+  const done = QUESTIONS.filter((_, i) => form.querySelector(`input[name="q${i}"]:checked`)).length;
+  progress.textContent = `  ${done} of ${QUESTIONS.length} answered`;
+}
+form.addEventListener("change", updateProgress);
+updateProgress();
+
+document.getElementById("copy").addEventListener("click", () => {
+  const ta = document.getElementById("code");
+  ta.select(); ta.setSelectionRange(0, 99999);
+  try { document.execCommand("copy"); } catch (e) {}
+  if (navigator.clipboard) navigator.clipboard.writeText(ta.value).catch(() => {});
+  document.getElementById("copy").textContent = "Copied";
+});
+
+/* ---------- the quiz window ---------- */
+function windowState() {
+  const now = Date.now();
+  if (T_OPEN  && now < T_OPEN)  return "early";
+  if (T_CLOSE && now > T_CLOSE) return "closed";
+  return "open";
+}
+
+setInterval(tick, 1000);
+function tick() {
+  const state = windowState(), now = Date.now();
+  const gateOpen = document.getElementById("gate").hidden === false;
+
+  if (gateOpen) {
+    const btn = document.getElementById("start");
+    const lbl = document.getElementById("gateclock");
+    if (state === "early") {
+      btn.disabled = true;
+      lbl.textContent = "Opens " + whenText(OPENS_AT) + " \u2014 in " + hms(T_OPEN - now);
+    } else if (state === "closed") {
+      btn.disabled = true;
+      lbl.textContent = "The quiz is closed.";
+    } else {
+      btn.disabled = false;
+      lbl.textContent = T_CLOSE
+        ? "Open now \u2014 closes in " + hms(T_CLOSE - now)
+        : "10 questions \u00b7 5 marks \u00b7 one attempt";
+    }
+    return;
+  }
+
+  if (locked || !T_CLOSE) return;
+  const left = T_CLOSE - now;
+  const c = document.getElementById("clock");
+  c.textContent = "Time left " + hms(left);
+  c.className = left < 120000 ? "note low" : "note";
+  if (left <= 0) {
+    c.textContent = "Time is up \u2014 submitting";
+    document.getElementById("submit").click();
+  }
+}
+
+/* ---------- step 1: the gate ---------- */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function identity() {
+  return { nm: document.getElementById("nm").value.trim().replace(/\s+/g, " "),
+           em: document.getElementById("em").value.trim().toLowerCase() };
+}
+function identityOk(who) { return who.nm.length >= 3 && EMAIL_RE.test(who.em); }
+
+function openQuiz() {
+  if (windowState() !== "open") { tick(); return; }
+  const who = identity();
+  const warn = document.getElementById("warnName");
+  if (!identityOk(who)) {
+    warn.classList.add("show");
+    document.getElementById(who.nm.length >= 3 ? "em" : "nm").focus();
+    return;
+  }
+  warn.classList.remove("show");
+
+  document.getElementById("who").innerHTML =
+    "<b>" + who.nm + "</b> <span>&middot; " + who.em + "</span>" +
+    " <span>&mdash; if either of these is wrong, reload the page before you submit.</span>";
+
+  document.getElementById("gate").hidden = true;
+  document.getElementById("main").hidden = false;
+  T.st = Date.now();
+  window.scrollTo({ top: 0, behavior: "auto" });
+  tick();
+}
+
+document.getElementById("start").addEventListener("click", openQuiz);
+tick();   /* set the button state before the first interval */
+["nm", "em"].forEach(id => {
+  document.getElementById(id).addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); openQuiz(); }
+  });
+});
+
+document.getElementById("submit").addEventListener("click", () => {
+  if (locked) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+
+  const who = identity();
+  const nm = who.nm, em = who.em;
+  if (!identityOk(who)) {                       /* only reachable if the gate was bypassed */
+    document.getElementById("main").hidden = true;
+    document.getElementById("gate").hidden = false;
+    document.getElementById("warnName").classList.add("show");
+    document.getElementById("nm").focus();
+    return;
+  }
+
+  let score = 0;
+  const picks = [];
+
+  QUESTIONS.forEach((item, i) => {
+    const chosen = form.querySelector(`input[name="q${i}"]:checked`);
+    const pick = chosen ? Number(chosen.value) : -1;
+    picks.push(pick < 0 ? "" : LETTERS[pick]);
+    const right = pick === item.ans;
+    if (right) score += 0.5;
+
+    form.querySelectorAll(`.opt[data-i="${i}"]`).forEach(el => {
+      const j = Number(el.dataset.j);
+      el.classList.add("locked");
+      el.querySelector("input").disabled = true;
+      if (j === item.ans) el.classList.add("correct");
+      else if (j === pick) el.classList.add("chosen-wrong");
+    });
+
+    const fb = document.getElementById("fb" + i);
+    fb.className = "fb show " + (right ? "good" : "bad");
+    fb.innerHTML = `<div class="verdict">${right ? "Correct." : (pick < 0 ? "Not answered." : "Not quite.")}
+      The answer is ${LETTERS[item.ans]}.</div>
+      <div>${item.why}</div><div class="ar">${item.ar}</div>`;
+  });
+
+  locked = true;
+  const code = makeCode({ v:2, qz:"SS2", id:em, nm:nm,
+                          st:T.st, et:Date.now(), tb:T.tb, cl:T.cl, a:picks });
+
+  document.getElementById("scoreBig").textContent = `${score} / 5`;
+  document.getElementById("scoreWords").textContent = `${score * 2} of 10 correct — ${Math.round(score / 5 * 100)}%`;
+  document.getElementById("code").value = code;
+  document.getElementById("score").classList.add("show");
+  progress.textContent = "  submitted";
+  document.getElementById("submit").textContent = "Back to the top";
+  document.getElementById("score").scrollIntoView({ behavior:"smooth", block:"center" });
+
+  send(code);
+});
+
+/* ---------- hand the result to the sheet ---------- */
+function setStatus(text, kind) {
+  const el = document.getElementById("status");
+  el.textContent = text;
+  el.className = "status" + (kind ? " " + kind : "");
+}
+
+function showFallback() {
+  setStatus("Could not reach the server.", "err");
+  document.getElementById("fallback").hidden = false;
+}
+
+async function postOnce(code) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const res = await fetch(ENDPOINT, {
+      method: "POST",
+      body: JSON.stringify({ code: code, test: TRIAL }),  /* text/plain: no preflight */
+      signal: ctl.signal
+    });
+    const out = await res.json();
+    if (!out || out.ok !== true) throw new Error(out && out.error ? out.error : "refused");
+    return out;
+  } finally { clearTimeout(timer); }
+}
+
+async function send(code) {
+  if (!ENDPOINT) { showFallback(); return; }
+  setStatus("Sending your answers\u2026");
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const out = await postOnce(code);
+      setStatus(out.repeat
+        ? "Already recorded \u2014 your first attempt is the one that counts."
+        : "Recorded. Nothing else to do.", "ok");
+      return;
+    } catch (err) {
+      const why = String(err.message);
+      if (why === "closed" || why === "early") {
+        setStatus(why === "closed"
+          ? "The quiz had already closed, so this was not recorded."
+          : "The quiz has not opened yet, so this was not recorded.", "err");
+        return;
+      }
+      if (attempt === 2) { showFallback(); return; }
+      setStatus("Sending\u2026 retrying.");
+      await new Promise(r => setTimeout(r, 1500));
+    }
+  }
+}
+</script>
+</body>
+</html>
